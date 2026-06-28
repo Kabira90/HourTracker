@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Deep Work Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f7f9fc; }
+        .card-hero { background: linear-gradient(135deg, #0d6efd, #6610f2); color: white; }
+        .metric-card { min-height: 180px; }
+        .progress-bar-custom { height: 16px; }
+        .slider-value { font-weight: 700; }
+        .insight-card { white-space: pre-line; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'tracker:dashboard' %}">Deep Work Tracker</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'tracker:dashboard' %}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'tracker:log_create' %}">Add Log</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<main class="container py-4">
+    {% block content %}{% endblock %}
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function updateSatisfactionValue(value) {
+        document.getElementById('satisfactionValue').innerText = value + '%';
+    }
+    function toggleCustomReason(value) {
+        document.getElementById('customReasonGroup').style.display = value === 'other' ? 'block' : 'none';
+    }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

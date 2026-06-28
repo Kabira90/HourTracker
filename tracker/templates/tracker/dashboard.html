@@ -1,0 +1,142 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card card-hero p-4 shadow-sm mb-4">
+            <h1 class="display-6">Weekly Deep Work Dashboard</h1>
+            <p class="lead">Track your focus, missed days, and weekly satisfaction with a reflection-driven workflow.</p>
+            <a href="{% url 'tracker:log_create' %}" class="btn btn-light btn-lg mt-3">Log Today's Work</a>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card metric-card shadow-sm mb-4 p-4">
+            <h5>Weekly summary</h5>
+            <div class="mt-3">
+                <p class="mb-1">Total Weekly Hours</p>
+                <h2>{{ summary.total_hours|floatformat:1 }}</h2>
+                <p class="mb-1">Average satisfaction</p>
+                <h4>{{ summary.average_satisfaction|floatformat:0 }}%</h4>
+            </div>
+            <div class="mt-3">
+                <span class="badge bg-primary">Grade: {{ summary.productivity_grade }}</span>
+                <span class="badge bg-success">Consistency: {{ summary.consistency_score }}%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Average Hours</h6>
+            <p class="display-6 mb-0">{{ summary.average_hours|floatformat:1 }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Longest Work Day</h6>
+            <p class="mb-0">{% if summary.highest_day %}{{ summary.highest_day.date|date:'D' }}{% else %}-{% endif %}</p>
+            <p class="mb-0">{% if summary.highest_day %}{{ summary.highest_day.deep_work_hours }}h{% else %}-{% endif %}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Best Satisfaction</h6>
+            <p class="mb-0">{% if summary.best_satisfaction_day %}{{ summary.best_satisfaction_day.date|date:'D' }}{% else %}-{% endif %}</p>
+            <p class="mb-0">{% if summary.best_satisfaction_day %}{{ summary.best_satisfaction_day.satisfaction_percentage }}%{% else %}-{% endif %}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Lowest Satisfaction</h6>
+            <p class="mb-0">{% if summary.lowest_satisfaction_day %}{{ summary.lowest_satisfaction_day.date|date:'D' }}{% else %}-{% endif %}</p>
+            <p class="mb-0">{% if summary.lowest_satisfaction_day %}{{ summary.lowest_satisfaction_day.satisfaction_percentage }}%{% else %}-{% endif %}</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4">
+            <h5>Daily Hours</h5>
+            <canvas id="hoursChart" height="180"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4">
+            <h5>Satisfaction Trend</h5>
+            <canvas id="satisfactionChart" height="180"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 insight-card">
+            <h5>AI Insight</h5>
+            {% if summary.logs %}
+                <p>{{ summary.weekly_ai_reflection }}</p>
+            {% else %}
+                <p>No weekly data yet. Start logging daily deep work to see personalized insights.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4">
+            <h5>Missed Days</h5>
+            {% if summary.missed_days %}
+                <ul class="list-group list-group-flush">
+                    {% for log in summary.missed_days %}
+                        <li class="list-group-item">{{ log.date|date:'l' }} → {{ log.missed_reason_label }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="mb-0">No missed days this week.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm p-4">
+            <h5>Weekly Reflection</h5>
+            <pre class="mb-0">{{ summary.weekly_ai_reflection }}</pre>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const hoursChart = new Chart(document.getElementById('hoursChart'), {
+    type: 'line',
+    data: {
+        labels: {{ summary.daily_labels|safe }},
+        datasets: [{
+            label: 'Deep Work Hours',
+            data: {{ summary.daily_hours|safe }},
+            backgroundColor: 'rgba(13, 110, 253, 0.15)',
+            borderColor: 'rgba(13, 110, 253, 1)',
+            tension: 0.3,
+            fill: true,
+        }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 10 } } }
+});
+
+const satisfactionChart = new Chart(document.getElementById('satisfactionChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ summary.daily_labels|safe }},
+        datasets: [{
+            label: 'Satisfaction %',
+            data: {{ summary.daily_satisfaction|safe }},
+            backgroundColor: 'rgba(25, 135, 84, 0.7)',
+        }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+</script>
+{% endblock %}
